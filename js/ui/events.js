@@ -72,7 +72,7 @@ const GameUI = {
                 if (event.ctrlKey || event.metaKey) {
                     if (GameStateManager.undo()) {
                         GameRenderer.renderGame();
-                        Helpers.showNotification('已撤销', 'info');
+                        Helpers.showInfo('已撤销');
                     }
                 }
                 break;
@@ -83,7 +83,7 @@ const GameUI = {
                 if (event.ctrlKey || event.metaKey) {
                     if (GameStateManager.redo()) {
                         GameRenderer.renderGame();
-                        Helpers.showNotification('已重做', 'info');
+                        Helpers.showInfo('已重做');
                     }
                 }
                 break;

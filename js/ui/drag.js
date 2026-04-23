@@ -260,7 +260,7 @@ const DragManager = {
             // 拖拽超时
             GameStateManager.currentGame.stats.updateScore(GAME_CONFIG.DRAG_TIMEOUT_SCORE);
             GameRenderer.updateStats();
-            Helpers.showNotification('拖拽时间过长，扣分', 'error');
+            Helpers.showWarning('拖拽时间过长，扣分');
         }
         
         // 检测是否放置在货架上

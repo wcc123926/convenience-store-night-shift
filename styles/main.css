@@ -606,38 +606,214 @@ body {
     animation: error-shake 0.3s ease;
 }
 
-/* 浮动通知 */
-.notification {
+/* 浮动通知 - 改进版 */
+.notification-container {
     position: fixed;
-    top: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+    max-width: 360px;
+}
+
+.notification-container-top-right {
+    top: 80px;
+    right: 20px;
+    left: auto;
+    bottom: auto;
+}
+
+.notification-container-bottom-right {
+    bottom: 20px;
+    right: 20px;
+    left: auto;
+    top: auto;
+}
+
+.notification-container-top-center {
+    top: 80px;
     left: 50%;
-    transform: translateX(-50%) translateY(-100px);
-    padding: 15px 30px;
-    border-radius: 10px;
-    font-weight: bold;
-    z-index: 999;
-    transition: transform 0.3s ease, opacity 0.3s ease;
-    opacity: 0;
+    transform: translateX(-50%);
+    right: auto;
+    bottom: auto;
 }
 
+.notification {
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-weight: 500;
+    pointer-events: auto;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    min-width: 280px;
+    max-width: 360px;
+    position: relative;
+    overflow: hidden;
+}
+
+.notification::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+}
+
+.notification-icon {
+    font-size: 1.3rem;
+    margin-right: 12px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.notification-close {
+    margin-left: 12px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.notification-close:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: scale(1.1);
+}
+
+.notification-success {
+    background: linear-gradient(135deg, rgba(78, 205, 196, 0.95), rgba(68, 160, 141, 0.95));
+    color: white;
+    border-left: 4px solid #2d9a8c;
+}
+
+.notification-success .notification-icon {
+    background: rgba(45, 154, 140, 0.4);
+}
+
+.notification-error {
+    background: linear-gradient(135deg, rgba(233, 69, 96, 0.95), rgba(255, 107, 107, 0.95));
+    color: white;
+    border-left: 4px solid #c0392b;
+}
+
+.notification-error .notification-icon {
+    background: rgba(192, 57, 43, 0.4);
+}
+
+.notification-warning {
+    background: linear-gradient(135deg, rgba(254, 202, 87, 0.95), rgba(255, 159, 67, 0.95));
+    color: #2c3e50;
+    border-left: 4px solid #e67e22;
+}
+
+.notification-warning .notification-icon {
+    background: rgba(230, 126, 34, 0.3);
+}
+
+.notification-info {
+    background: linear-gradient(135deg, rgba(84, 160, 255, 0.9), rgba(94, 96, 206, 0.9));
+    color: white;
+    border-left: 4px solid #2980b9;
+}
+
+.notification-info .notification-icon {
+    background: rgba(41, 128, 185, 0.4);
+}
+
+/* 通知进度条 */
+.notification-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.3);
+    animation: progress-shrink var(--duration, 3s) linear forwards;
+}
+
+@keyframes progress-shrink {
+    from {
+        width: 100%;
+    }
+    to {
+        width: 0%;
+    }
+}
+
+/* 通知滑入动画 */
+@keyframes slideInFromRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideOutToRight {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+@keyframes slideInFromBottom {
+    from {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInFromTop {
+    from {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 旧样式兼容 */
 .notification.show {
-    transform: translateX(-50%) translateY(0);
     opacity: 1;
-}
-
-.notification.success {
-    background: linear-gradient(45deg, #4ecdc4, #44a08d);
-    color: white;
-}
-
-.notification.error {
-    background: linear-gradient(45deg, #e94560, #ff6b6b);
-    color: white;
-}
-
-.notification.info {
-    background: linear-gradient(45deg, #54a0ff, #5e60ce);
-    color: white;
 }
 
 /* 响应式设计 */
