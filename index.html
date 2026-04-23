@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>便利店夜班理货员</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 首页 -->
+        <div id="home-page" class="page active">
+            <div class="home-container">
+                <h1 class="game-title">便利店夜班理货员</h1>
+                <p class="game-description">
+                    在夜深人静的便利店，你是唯一的理货员。<br>
+                    快速将商品上架，处理补货和临期任务，<br>
+                    保持顾客满意度，创造最佳营业额！
+                </p>
+                <div class="instructions">
+                    <h3>游戏说明：</h3>
+                    <ul>
+                        <li>• 将商品拖拽到对应货架</li>
+                        <li>• 货架有分类和容量限制</li>
+                        <li>• 及时处理补货和临期任务</li>
+                        <li>• 放错、拖延都会扣分</li>
+                        <li>• 争取高分和满意的营业额！</li>
+                    </ul>
+                </div>
+                <button id="start-game-btn" class="start-btn">开始夜班</button>
+            </div>
+        </div>
+
+        <!-- 游戏中页面 -->
+        <div id="game-page" class="page hidden">
+            <div class="game-container">
+                <!-- 左侧游戏区域 -->
+                <div class="game-area">
+                    <!-- 顶部信息栏 -->
+                    <div class="game-header">
+                        <h2>夜班理货中</h2>
+                    </div>
+
+                    <!-- 货架区域 -->
+                    <div id="shelves-container" class="shelves-container">
+                        <!-- 货架将通过JS动态生成 -->
+                    </div>
+
+                    <!-- 商品区域 -->
+                    <div id="items-container" class="items-container">
+                        <h3>待上架商品</h3>
+                        <div id="items-list" class="items-list">
+                            <!-- 商品将通过JS动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 任务区域 -->
+                    <div id="tasks-container" class="tasks-container">
+                        <h3>待处理任务</h3>
+                        <div id="tasks-list" class="tasks-list">
+                            <!-- 任务将通过JS动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧信息面板 -->
+                <div class="info-panel">
+                    <div class="info-item">
+                        <span class="info-label">分数</span>
+                        <span id="score-display" class="info-value">0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">营业额</span>
+                        <span id="revenue-display" class="info-value">¥0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">满意度</span>
+                        <div class="satisfaction-bar">
+                            <div id="satisfaction-fill" class="satisfaction-fill" style="width: 100%"></div>
+                        </div>
+                        <span id="satisfaction-display" class="info-value">100%</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">倒计时</span>
+                        <span id="timer-display" class="info-value">03:00</span>
+                    </div>
+                    <div class="info-item tasks-preview">
+                        <span class="info-label">待处理任务</span>
+                        <span id="tasks-count" class="info-value">0</span>
+                    </div>
+                    <button id="end-game-btn" class="end-btn">提前结束</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结算页 -->
+        <div id="result-page" class="page hidden">
+            <div class="result-container">
+                <h1 class="result-title">夜班结束</h1>
+                <div class="result-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">最终分数</span>
+                        <span id="final-score" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">总营业额</span>
+                        <span id="final-revenue" class="stat-value">¥0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">平均满意度</span>
+                        <span id="final-satisfaction" class="stat-value">100%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">处理任务数</span>
+                        <span id="final-tasks" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">正确上架商品</span>
+                        <span id="final-items" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">放错商品</span>
+                        <span id="final-mistakes" class="stat-value">0</span>
+                    </div>
+                </div>
+                <div class="result-feedback">
+                    <p id="result-message">你的表现如何？</p>
+                </div>
+                <button id="restart-game-btn" class="restart-btn">再值一班</button>
+                <button id="home-btn" class="home-btn">返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本文件 -->
+    <script src="js/config.js"></script>
+    <script src="js/data/models.js"></script>
+    <script src="js/utils/helpers.js"></script>
+    <script src="js/game/state.js"></script>
+    <script src="js/game/logic.js"></script>
+    <script src="js/ui/drag.js"></script>
+    <script src="js/ui/render.js"></script>
+    <script src="js/ui/events.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
