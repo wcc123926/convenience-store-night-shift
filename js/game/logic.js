@@ -75,8 +75,8 @@ const GameLogic = {
             // 渲染新商品
             GameRenderer.renderPendingItems();
             
-            // 显示通知
-            Helpers.showNotification(`新商品到货：${item.name}`, 'info');
+            // 显示通知（信息类，显示在右下角）
+            Helpers.showInfo(`新商品到货：${item.icon} ${item.name}`);
         }
     },
     
@@ -109,8 +109,8 @@ const GameLogic = {
             // 更新任务计数
             GameRenderer.updateTasksCount();
             
-            // 显示通知
-            Helpers.showNotification(`新任务：${task.description}`, 'info');
+            // 显示通知（任务类，使用警告样式显示在右上角）
+            Helpers.showWarning(`新任务：${task.typeInfo.icon} ${task.description}`);
         }
     },
     
@@ -149,9 +149,9 @@ const GameLogic = {
             GameRenderer.renderTasks();
             GameRenderer.updateStats();
             
-            // 显示通知
+            // 显示通知（错误类，显示在右上角）
             for (const task of expiredTasks) {
-                Helpers.showNotification(`任务超时：${task.description}`, 'error');
+                Helpers.showError(`任务超时：${task.typeInfo.icon} ${task.description}`);
             }
         }
     },
@@ -182,7 +182,7 @@ const GameLogic = {
     placeItem(itemId, shelfId) {
         const item = GameStateManager.currentGame.removePendingItem(itemId);
         if (!item) {
-            Helpers.showNotification('商品不存在', 'error');
+            Helpers.showError('商品不存在');
             return false;
         }
         
@@ -190,7 +190,7 @@ const GameLogic = {
         if (!shelf) {
             // 将商品放回待上架列表
             GameStateManager.currentGame.addPendingItem(item);
-            Helpers.showNotification('货架不存在', 'error');
+            Helpers.showError('货架不存在');
             return false;
         }
         
@@ -200,11 +200,11 @@ const GameLogic = {
             GameStateManager.currentGame.addPendingItem(item);
             
             if (shelf.isFull) {
-                Helpers.showNotification('货架已满', 'error');
+                Helpers.showWarning(`${shelf.icon} ${shelf.name}已满`);
             } else {
                 // 放错位置
                 GameStateManager.currentGame.stats.recordWrongPlacement();
-                Helpers.showNotification(`商品${item.name}不属于${shelf.name}`, 'error');
+                Helpers.showError(`${item.icon} ${item.name}不属于${shelf.name}`);
             }
             
             // 更新UI
@@ -228,7 +228,7 @@ const GameLogic = {
         GameRenderer.updateStats();
         
         // 显示成功通知
-        Helpers.showNotification(`${item.name} 上架成功！+${GAME_CONFIG.CORRECT_PLACE_SCORE}分`, 'success');
+        Helpers.showSuccess(`${item.icon} ${item.name} 上架成功！+${GAME_CONFIG.CORRECT_PLACE_SCORE}分`);
         
         return true;
     },
@@ -277,17 +277,17 @@ const GameLogic = {
     completeTask(taskId) {
         const task = GameStateManager.currentGame.getTaskById(taskId);
         if (!task) {
-            Helpers.showNotification('任务不存在', 'error');
+            Helpers.showError('任务不存在');
             return false;
         }
         
         if (task.isCompleted) {
-            Helpers.showNotification('任务已完成', 'info');
+            Helpers.showInfo('任务已完成');
             return false;
         }
         
         if (task.isExpired) {
-            Helpers.showNotification('任务已过期', 'error');
+            Helpers.showError('任务已过期');
             return false;
         }
         
@@ -309,7 +309,7 @@ const GameLogic = {
         GameRenderer.updateStats();
         
         // 显示成功通知
-        Helpers.showNotification(`任务完成：${task.description} +${GAME_CONFIG.TASK_COMPLETE_SCORE}分`, 'success');
+        Helpers.showSuccess(`${task.typeInfo.icon} 任务完成！+${GAME_CONFIG.TASK_COMPLETE_SCORE}分`);
         
         return true;
     },
@@ -322,17 +322,17 @@ const GameLogic = {
     handleTaskManually(taskId) {
         const task = GameStateManager.currentGame.getTaskById(taskId);
         if (!task) {
-            Helpers.showNotification('任务不存在', 'error');
+            Helpers.showError('任务不存在');
             return false;
         }
         
         if (task.isCompleted) {
-            Helpers.showNotification('任务已完成', 'info');
+            Helpers.showInfo('任务已完成');
             return false;
         }
         
         if (task.isExpired) {
-            Helpers.showNotification('任务已过期', 'error');
+            Helpers.showError('任务已过期');
             return false;
         }
         
@@ -355,7 +355,7 @@ const GameLogic = {
                         }
                     }
                 }
-                Helpers.showNotification('无法完成补货任务，请先清理货架', 'error');
+                Helpers.showError('无法完成补货任务，请先清理货架');
                 return false;
                 
             case 'EXPIRING':
@@ -377,11 +377,11 @@ const GameLogic = {
                     }
                 }
                 
-                Helpers.showNotification(`需要先获取${task.targetInfo.categoryName}商品`, 'info');
+                Helpers.showInfo(`需要先获取${task.targetInfo.categoryName}商品`);
                 return false;
                 
             default:
-                Helpers.showNotification('未知任务类型', 'error');
+                Helpers.showError('未知任务类型');
                 return false;
         }
     },

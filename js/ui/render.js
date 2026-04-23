@@ -235,7 +235,7 @@ const GameRenderer = {
         taskElement.addEventListener('click', () => {
             if (GameStateManager.isPlaying()) {
                 // 显示提示
-                Helpers.showNotification('点击处理任务需要先拖拽对应商品到货架', 'info');
+                Helpers.showInfo('点击处理任务需要先拖拽对应商品到货架');
             }
         });
         
