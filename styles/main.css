@@ -606,7 +606,9 @@ body {
     animation: error-shake 0.3s ease;
 }
 
-/* 浮动通知 - 改进版 */
+/* 浮动通知 - 优化版 */
+/* 新位置策略：避开右侧信息面板 */
+
 .notification-container {
     position: fixed;
     z-index: 9999;
@@ -614,29 +616,42 @@ body {
     flex-direction: column;
     gap: 12px;
     pointer-events: none;
-    max-width: 360px;
 }
 
-.notification-container-top-right {
-    top: 80px;
-    right: 20px;
-    left: auto;
+/* 顶部横幅：标题下方，货架区上方 */
+/* 位置：left: 20px, right: 320px - 避开右侧信息面板（280px宽 + 间距） */
+.notification-container-top-banner {
+    top: 65px;
+    left: 20px;
+    right: 320px;
     bottom: auto;
+    max-width: none;
 }
 
-.notification-container-bottom-right {
-    bottom: 20px;
-    right: 20px;
-    left: auto;
-    top: auto;
+/* 左侧面板：页面左侧，货架区旁边 */
+.notification-container-left-side {
+    top: 140px;
+    left: 20px;
+    right: auto;
+    bottom: auto;
+    max-width: 300px;
 }
 
-.notification-container-top-center {
-    top: 80px;
+/* 底部中央：页面底部中央 */
+.notification-container-bottom-center {
+    bottom: 30px;
     left: 50%;
     transform: translateX(-50%);
     right: auto;
-    bottom: auto;
+    top: auto;
+    max-width: 400px;
+}
+
+/* 旧位置兼容（防止报错） */
+.notification-container-top-right,
+.notification-container-bottom-right,
+.notification-container-top-center {
+    display: none;
 }
 
 .notification {

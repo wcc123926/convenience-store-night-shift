@@ -116,15 +116,18 @@ const Helpers = {
     },
 
     /**
-     * 通知管理器 - 改进版
-     * 支持多位置、队列机制、避免重叠
+     * 通知管理器 - 优化版
+     * 多位置布局，避开右侧信息面板，保持良好的页面观感
      */
     NotificationManager: {
-        // 通知位置枚举
+        // 通知位置枚举 - 重新设计，避开右侧信息面板
         POSITIONS: {
-            TOP_RIGHT: 'top-right',
-            BOTTOM_RIGHT: 'bottom-right',
-            TOP_CENTER: 'top-center'
+            // 顶部横幅：标题下方，货架区上方（全屏宽度，重要通知）
+            TOP_BANNER: 'top-banner',
+            // 左侧面板：页面左侧（任务、警告）
+            LEFT_SIDE: 'left-side',
+            // 底部中央：页面底部（信息类）
+            BOTTOM_CENTER: 'bottom-center'
         },
 
         // 通知优先级
@@ -136,31 +139,31 @@ const Helpers = {
 
         // 每个位置的通知队列
         queues: {
-            'top-right': [],
-            'bottom-right': [],
-            'top-center': []
+            'top-banner': [],
+            'left-side': [],
+            'bottom-center': []
         },
 
         // 每个位置当前显示的通知
         activeNotifications: {
-            'top-right': [],
-            'bottom-right': [],
-            'top-center': []
+            'top-banner': [],
+            'left-side': [],
+            'bottom-center': []
         },
 
         // 每个位置最大同时显示数量
         maxPerPosition: {
-            'top-right': 2,
-            'bottom-right': 2,
-            'top-center': 1
+            'top-banner': 1,
+            'left-side': 2,
+            'bottom-center': 1
         },
 
         // 通知显示时长（毫秒）
         displayDuration: {
-            success: 4000,
-            error: 5000,
-            info: 3000,
-            warning: 4000
+            success: 3500,
+            error: 4500,
+            info: 2500,
+            warning: 3500
         },
 
         /**
@@ -168,9 +171,9 @@ const Helpers = {
          */
         init() {
             // 创建所有位置的容器
-            this.createContainer(this.POSITIONS.TOP_RIGHT);
-            this.createContainer(this.POSITIONS.BOTTOM_RIGHT);
-            this.createContainer(this.POSITIONS.TOP_CENTER);
+            this.createContainer(this.POSITIONS.TOP_BANNER);
+            this.createContainer(this.POSITIONS.LEFT_SIDE);
+            this.createContainer(this.POSITIONS.BOTTOM_CENTER);
         },
 
         /**
@@ -183,24 +186,33 @@ const Helpers = {
             
             if (container) return container;
 
+            // 新的位置策略，避开右侧信息面板
             const positionStyles = {
-                'top-right': {
-                    top: '80px',
-                    right: '20px',
-                    left: 'auto'
+                'top-banner': {
+                    top: '65px',
+                    left: '20px',
+                    right: '320px',
+                    bottom: 'auto'
                 },
-                'bottom-right': {
-                    bottom: '20px',
-                    right: '20px',
-                    top: 'auto',
-                    left: 'auto'
+                'left-side': {
+                    top: '140px',
+                    left: '20px',
+                    right: 'auto',
+                    bottom: 'auto'
                 },
-                'top-center': {
-                    top: '80px',
+                'bottom-center': {
+                    bottom: '30px',
                     left: '50%',
                     transform: 'translateX(-50%)',
-                    right: 'auto'
+                    right: 'auto',
+                    top: 'auto'
                 }
+            };
+
+            const containerWidths = {
+                'top-banner': 'auto',
+                'left-side': '300px',
+                'bottom-center': 'auto'
             };
 
             container = Helpers.createElement('div', {
@@ -208,6 +220,7 @@ const Helpers = {
                 className: `notification-container notification-container-${position}`,
                 style: {
                     position: 'fixed',
+                    width: containerWidths[position],
                     zIndex: '9999',
                     display: 'flex',
                     flexDirection: 'column',
@@ -237,7 +250,10 @@ const Helpers = {
         },
 
         /**
-         * 根据通知类型获取默认位置
+         * 根据通知类型获取默认位置 - 新策略
+         * - 成功/错误：顶部横幅（标题下方，货架区上方）
+         * - 警告：左侧面板（任务、警告）
+         * - 信息：底部中央（新商品到货等）
          * @param {string} type - 通知类型
          * @returns {string} 位置
          */
@@ -245,12 +261,13 @@ const Helpers = {
             switch (type) {
                 case 'success':
                 case 'error':
+                    return this.POSITIONS.TOP_BANNER;
                 case 'warning':
-                    return this.POSITIONS.TOP_RIGHT;
+                    return this.POSITIONS.LEFT_SIDE;
                 case 'info':
-                    return this.POSITIONS.BOTTOM_RIGHT;
+                    return this.POSITIONS.BOTTOM_CENTER;
                 default:
-                    return this.POSITIONS.BOTTOM_RIGHT;
+                    return this.POSITIONS.BOTTOM_CENTER;
             }
         },
 
@@ -280,7 +297,7 @@ const Helpers = {
          */
         show(message, type = 'info', options = {}) {
             // 确保初始化
-            if (!document.getElementById(`notification-container-${this.POSITIONS.TOP_RIGHT}`)) {
+            if (!document.getElementById(`notification-container-${this.POSITIONS.TOP_BANNER}`)) {
                 this.init();
             }
 
@@ -327,24 +344,59 @@ const Helpers = {
         },
 
         /**
+         * 获取不同位置的初始和最终变换
+         * @param {string} position - 位置
+         * @returns {Object} 包含初始变换（initial）和最终变换（final）
+         */
+        getTransformForPosition(position) {
+            switch (position) {
+                case this.POSITIONS.TOP_BANNER:
+                    return {
+                        initial: 'translateY(-100%)',
+                        final: 'translateY(0)',
+                        exit: 'translateY(-100%)'
+                    };
+                case this.POSITIONS.LEFT_SIDE:
+                    return {
+                        initial: 'translateX(-100%)',
+                        final: 'translateX(0)',
+                        exit: 'translateX(-100%)'
+                    };
+                case this.POSITIONS.BOTTOM_CENTER:
+                    return {
+                        initial: 'translateY(100%)',
+                        final: 'translateY(0)',
+                        exit: 'translateY(100%)'
+                    };
+                default:
+                    return {
+                        initial: 'translateX(100%)',
+                        final: 'translateX(0)',
+                        exit: 'translateX(100%)'
+                    };
+            }
+        },
+
+        /**
          * 显示通知元素
          * @param {Object} notificationData - 通知数据
          */
         displayNotification(notificationData) {
             const { id, message, type, position, duration } = notificationData;
             const container = this.getContainer(position);
+            const transforms = this.getTransformForPosition(position);
 
             // 创建通知元素
             const notification = Helpers.createElement('div', {
                 id: id,
-                className: `notification notification-${type}`,
+                className: `notification notification-${type} notification-${position.replace('-', '_')}`,
                 'data-notification-id': id,
                 'data-position': position,
                 style: {
                     pointerEvents: 'auto',
                     opacity: '0',
-                    transform: 'translateX(100%)',
-                    transition: 'all 0.3s ease'
+                    transform: transforms.initial,
+                    transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)'
                 },
                 innerHTML: `
                     <div class="notification-icon">${this.getNotificationIcon(type)}</div>
@@ -368,11 +420,11 @@ const Helpers = {
                 });
             }
 
-            // 显示动画
-            requestAnimationFrame(() => {
+            // 显示动画 - 使用更平滑的动画
+            setTimeout(() => {
                 notification.style.opacity = '1';
-                notification.style.transform = 'translateX(0)';
-            });
+                notification.style.transform = transforms.final;
+            }, 50);
 
             // 更新相邻通知的位置
             this.updateNotificationPositions(position);
@@ -414,9 +466,12 @@ const Helpers = {
                 clearTimeout(notificationData.timeoutId);
             }
 
+            // 获取不同位置的退出动画
+            const transforms = this.getTransformForPosition(position);
+
             // 退出动画
             notification.style.opacity = '0';
-            notification.style.transform = 'translateX(100%)';
+            notification.style.transform = transforms.exit;
 
             setTimeout(() => {
                 // 从DOM移除
@@ -435,7 +490,7 @@ const Helpers = {
 
                 // 检查队列
                 this.processQueue(position);
-            }, 300);
+            }, 350);
         },
 
         /**
@@ -449,10 +504,21 @@ const Helpers = {
             notifications.forEach((notification, index) => {
                 // 新通知在下面，旧通知往上推
                 // 每个通知有轻微的缩进，形成堆叠效果
-                const offset = index * 8;
-                notification.style.marginTop = index > 0 ? '-4px' : '0';
-                notification.style.transform = `translateX(${offset}px)`;
-                notification.style.zIndex = 1000 - index;
+                if (position === this.POSITIONS.LEFT_SIDE) {
+                    // 左侧面板：向右缩进
+                    const offset = index * 10;
+                    notification.style.marginTop = index > 0 ? '-6px' : '0';
+                    notification.style.transform = `translateX(${offset}px)`;
+                    notification.style.zIndex = 1000 - index;
+                } else if (position === this.POSITIONS.TOP_BANNER) {
+                    // 顶部横幅：层叠显示
+                    notification.style.marginTop = index > 0 ? '-8px' : '0';
+                    notification.style.zIndex = 1000 - index;
+                } else {
+                    // 底部中央：层叠显示
+                    notification.style.marginTop = index > 0 ? '-4px' : '0';
+                    notification.style.zIndex = 1000 - index;
+                }
             });
         },
 
